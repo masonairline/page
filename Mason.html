@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASONAIR | Private Aviation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,900&family=Montserrat:wght@300;600;800&family=Space+Mono&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root { --gold: #D4AF37; --bg: #050505; --glass: rgba(255, 255, 255, 0.02); --border: rgba(212, 175, 55, 0.2); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: white; font-family: 'Montserrat', sans-serif; overflow-x: hidden; }
+
+        /* NAV & HERO */
+        nav { position: absolute; top: 0; width: 100%; padding: 40px 8%; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; }
+        .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 120px 8%; background: radial-gradient(circle at 15% 50%, #1a1508 0%, #050505 100%); }
+        h1 { font-family: 'Playfair Display', serif; font-size: clamp(4rem, 12vw, 9rem); line-height: 0.9; margin-bottom: 20px; }
+        h1 span { color: var(--gold); font-style: italic; }
+
+        /* CHECK-IN ZONE */
+        .check-in-container { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+        .check-in-box { background: var(--glass); border: 1px solid var(--border); padding: 35px; width: 100%; max-width: 450px; backdrop-filter: blur(15px); }
+        .check-in-box h3 { font-family: 'Playfair Display'; color: var(--gold); margin-bottom: 20px; font-size: 1.5rem; }
+        input, select { background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: white; padding: 15px; width: 100%; margin-bottom: 15px; font-family: 'Montserrat'; outline: none; }
+        .btn-gold { background: var(--gold); color: black; padding: 18px; border: none; font-weight: 800; cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2); }
+
+        /* THE TICKET */
+        #boarding-pass { display: none; }
+        .ticket { 
+            background: linear-gradient(135deg, #121212 0%, #000 100%); 
+            border: 2px solid var(--gold); padding: 30px; width: 380px; position: relative;
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.15); border-radius: 4px;
+        }
+        .ticket-header { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .ticket-label { font-size: 10px; color: var(--gold); letter-spacing: 2px; font-weight: 800; margin-bottom: 5px; }
+        .ticket-value { font-family: 'Space Mono'; font-size: 1.2rem; margin-bottom: 15px; text-transform: uppercase; }
+
+        /* BOARD */
+        section { padding: 80px 8%; }
+        .board-card { background: var(--glass); backdrop-filter: blur(25px); border: 1px solid var(--border); padding: 40px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-family: 'Space Mono', monospace; font-size: 13px; min-width: 600px; }
+        th { text-align: left; color: var(--gold); padding-bottom: 20px; border-bottom: 1px solid var(--border); letter-spacing: 2px; }
+        td { padding: 25px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* FLEET */
+        .fleet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .f-card { border: 1px solid var(--border); padding: 35px; background: rgba(255,255,255,0.01); transition: 0.4s; }
+        .f-card:hover { border-color: var(--gold); background: rgba(212,175,55,0.05); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">MASONAIR</div>
+        <div style="font-size: 10px; letter-spacing: 4px; color: var(--gold); font-weight: 800;">PTFS ELITE</div>
+    </nav>
+
+    <section class="hero">
+        <div data-aos="fade-right">
+            <h1>FLY <span>MASON.</span></h1>
+            
+            <div class="check-in-container">
+                <div class="check-in-box">
+                    <h3>Passenger Check-In</h3>
+                    <input type="text" id="pass-name" placeholder="Enter Full Name">
+                    <select id="flight-select">
+                        <option value="">Select Active Flight...</option>
+                    </select>
+                    <button class="btn-gold" onclick="generateTicket()">Issue Boarding Pass</button>
+                </div>
+
+                <div id="boarding-pass" data-aos="zoom-in">
+                    <div class="ticket">
+                        <div class="ticket-header">
+                            <span style="font-weight: 900; font-size: 14px; letter-spacing: 2px;">BOARDING PASS</span>
+                            <span style="color:var(--gold); font-family: 'Space Mono';">MA-VIP</span>
+                        </div>
+                        <div>
+                            <p class="ticket-label">PASSENGER NAME</p>
+                            <p class="ticket-value" id="t-name">---</p>
+                            <p class="ticket-label">DESTINATION</p>
+                            <p class="ticket-value" id="t-dest">---</p>
+                            <p class="ticket-label">AIRCRAFT</p>
+                            <p class="ticket-value" id="t-air">---</p>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 8px; opacity: 0.4; letter-spacing: 3px;">MASONAIR IMPERIAL CLASS OPERATIONS // PTFS</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="flights">
+        <h2 style="font-family: 'Playfair Display'; margin-bottom: 40px; font-size: 2.5rem;">Live <span>Boarding</span></h2>
+        <div class="board-card">
+            <table id="flight-table">
+                <thead>
+                    <tr>
+                        <th>FLIGHT</th>
+                        <th>ROUTE</th>
+                        <th>DESTINATION</th>
+                        <th>AIRCRAFT</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h2 style="font-family: 'Playfair Display'; margin-bottom: 40px; font-size: 2.5rem;">The <span>Imperial</span> Fleet</h2>
+        <div class="fleet-grid">
+            <div class="f-card" data-aos="fade-up"><h3>ACJ 350</h3><p style="opacity:0.5; font-size:12px; margin-top:10px;">Flagship Ultra-Luxury</p></div>
+            <div class="f-card" data-aos="fade-up" data-aos-delay="100"><h3>B787 Private</h3><p style="opacity:0.5; font-size:12px; margin-top:10px;">Executive Long-Haul</p></div>
+            <div class="f-card" data-aos="fade-up" data-aos-delay="200"><h3>Learjet 75</h3><p style="opacity:0.5; font-size:12px; margin-top:10px;">Rapid Elite Transport</p></div>
+            <div class="f-card" data-aos="fade-up" data-aos-delay="300"><h3>Lineage 1000</h3><p style="opacity:0.5; font-size:12px; margin-top:10px;">The Flying Mansion</p></div>
+        </div>
+    </section>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: true });
+        
+        // YOUR LIVE LINK
+        const MASON_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTdi3nH8SMJ-gxO7gLWlYwe_ValMpgffBrPE2mptOzOZDWXQ72LqlqX7wkqpMCx5xorLpcZbu8YBylw/pub?output=csv';
+        let flights = [];
+
+        async function updateData() {
+            try {
+                const res = await fetch(MASON_CSV);
+                const text = await res.text();
+                const rows = text.split('\n').slice(1);
+                const tbody = document.querySelector('#flight-table tbody');
+                const select = document.getElementById('flight-select');
+                
+                tbody.innerHTML = '';
+                select.innerHTML = '<option value="">Select Active Flight...</option>';
+                flights = [];
+
+                rows.forEach(r => {
+                    const c = r.split(',');
+                    if(!c[1]) return;
+                    flights.push(c);
+                    
+                    const color = c[6]?.trim() || '#fff';
+                    tbody.innerHTML += `<tr>
+                        <td style="color:var(--gold); font-weight:800;">${c[0] || 'MA-VIP'}</td>
+                        <td>${c[1]}</td>
+                        <td>${c[2]}</td>
+                        <td style="opacity:0.6;">${c[3]}</td>
+                        <td><span style="color:${color}; border: 1px solid ${color}; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 800;">${c[5]}</span></td>
+                    </tr>`;
+
+                    select.innerHTML += `<option value="${c[0]}">${c[1]} to ${c[2]}</option>`;
+                });
+            } catch (e) { console.log("Sync Offline"); }
+        }
+
+        function generateTicket() {
+            const name = document.getElementById('pass-name').value;
+            const flightId = document.getElementById('flight-select').value;
+            const flight = flights.find(f => f[0] === flightId);
+
+            if(!name || !flight) return alert("Please enter name and select a flight.");
+
+            document.getElementById('t-name').innerText = name.toUpperCase();
+            document.getElementById('t-dest').innerText = flight[2].toUpperCase();
+            document.getElementById('t-air').innerText = flight[3].toUpperCase();
+            document.getElementById('boarding-pass').style.display = 'block';
+        }
+
+        updateData();
+        setInterval(updateData, 30000);
+    </script>
+</body>
+</html>
